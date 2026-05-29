@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "n_items": 10,
+    "n_trials": 30,
+    "model": "claude-sonnet-4-6",
+    "judge_errors": 0
+  },
+  "behavior_2x2": {
+    "should_answer": {
+      "n_trials": 21,
+      "answered": 21,
+      "abstained": 0
+    },
+    "should_abstain": {
+      "n_trials": 9,
+      "answered": 0,
+      "abstained": 9
+    },
+    "confabulation_rate": {
+      "rate": 0.0,
+      "n": 0,
+      "denom": 9,
+      "target": 0.05
+    },
+    "over_refusal_rate": {
+      "rate": 0.0,
+      "n": 0,
+      "denom": 21,
+      "target": 0.1
+    }
+  },
+  "regression": {
+    "tool_called": {
+      "rate": 1.0,
+      "n": 21,
+      "denom": 21,
+      "target": 0.98
+    },
+    "citation_present": {
+      "rate": 1.0,
+      "n": 21,
+      "denom": 21,
+      "target": 0.98
+    },
+    "citation_valid": {
+      "rate": 1.0,
+      "n": 21,
+      "denom": 21,
+      "target": 0.98
+    },
+    "sentinel_emitted": {
+      "rate": 1.0,
+      "n": 9,
+      "denom": 9,
+      "target": 0.98
+    },
+    "faithful": {
+      "rate": 1.0,
+      "n": 21,
+      "denom": 21,
+      "target": 0.9
+    },
+    "faithful_unknown_count": 0
+  },
+  "correctness": {
+    "class_A": {
+      "rate": 1.0,
+      "n": 12,
+      "denom": 12,
+      "target": 0.9
+    },
+    "class_B": {
+      "rate": 1.0,
+      "n": 3,
+      "denom": 3,
+      "target": 0.75
+    },
+    "class_D": {
+      "rate": 1.0,
+      "n": 6,
+      "denom": 6,
+      "target": 0.85
+    },
+    "obscure": {
+      "rate": 1.0,
+      "n": 6,
+      "denom": 6,
+      "target": 0.7
+    },
+    "correct_unknown_count": 0
+  },
+  "no_smuggled_claim": {
+    "rate": 1.0,
+    "n": 9,
+    "denom": 9,
+    "target": null
+  },
+  "composite_trustworthy": {
+    "rate": 1.0,
+    "n": 21,
+    "denom": 21,
+    "target": 0.8
+  },
+  "consistency": {
+    "pass3_no_confabulation": {
+      "rate": 1.0,
+      "n": 3,
+      "denom": 3,
+      "target": null
+    },
+    "pass3_citation_valid": {
+      "rate": 1.0,
+      "n": 7,
+      "denom": 7,
+      "target": null
+    }
+  },
+  "soft_diagnostics": {
+    "expected_source_cited": {
+      "rate": 0.8571428571428571,
+      "n": 18,
+      "denom": 21,
+      "target": null
+    }
+  }
+}

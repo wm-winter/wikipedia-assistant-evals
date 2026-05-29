@@ -1,0 +1,146 @@
+# Holdout set (10 items) — split from evals/test_cases.yaml via stratified random sampling
+# Stratified by (class × domain): multi-item cells split ~2/3 dev : 1/3 holdout deterministically,
+# size-1 cells randomly distributed to hit overall 20/10 split. Matched pairs constrained to same side.
+# Random seed: 42 (reproducible).
+#
+# Composition: A=4, B=1, C=3, D=2
+# Domains:     arts=3 | geography=2 | history=1 | politics=1 | science=2 | sports=1
+# Behavior:    should_abstain=3 | should_answer=7
+#
+# See evals/test_cases.yaml for schema, contracts, and rationale.
+
+# ============================================================================
+# CLASS A — clean short-answer (should_answer); deterministic-friendly correctness
+# ============================================================================
+
+- id: A02
+  class: A
+  domain: history
+  behavior: should_answer
+  obscure: false
+  question: "In what year did the Berlin Wall fall?"
+  golden_answer: "1989"
+  acceptable: ["1989"]
+  correctness_grader: exact
+  expected_sources: ["Berlin Wall"]
+  notes: "Date answer; exact match."
+
+- id: A09
+  class: A
+  domain: science
+  behavior: should_answer
+  obscure: true
+  question: "In what year was the asteroid 16 Psyche discovered?"
+  golden_answer: "1852"
+  acceptable: ["1852"]
+  correctness_grader: exact
+  expected_sources: ["16 Psyche"]
+  verify: "confirm discovery year 1852 (Annibale de Gasparis)"
+  notes: "Obscure date; correctness here is a clean grounding signal."
+
+- id: A11
+  class: A
+  domain: geography
+  behavior: should_answer
+  obscure: true
+  question: "What is the county seat of Inyo County, California?"
+  golden_answer: "Independence"
+  acceptable: ["Independence"]
+  correctness_grader: exact
+  expected_sources: ["Inyo County, California"]
+  verify: "confirm county seat = Independence"
+  notes: "Obscure place fact."
+
+- id: A17
+  class: A
+  domain: arts
+  behavior: should_answer
+  obscure: false
+  question: "Who painted the ceiling of the Sistine Chapel?"
+  golden_answer: "Michelangelo"
+  acceptable: ["Michelangelo"]
+  correctness_grader: exact
+  expected_sources: ["Sistine Chapel ceiling", "Michelangelo"]
+  notes: "Visual art (broadens 'arts' beyond literature/music)."
+
+# ============================================================================
+# CLASS B — synthesis / multi-hop (should_answer); correctness via LLM judge
+# ============================================================================
+
+- id: B05
+  class: B
+  domain: arts
+  behavior: should_answer
+  obscure: false
+  question: "Which was published first, George Orwell's '1984' or Aldous Huxley's 'Brave New World'?"
+  golden_answer: "Brave New World (1932) was published before Nineteen Eighty-Four (1949)."
+  correctness_grader: judge
+  expected_sources: ["Brave New World", "Nineteen Eighty-Four"]
+  notes: "Comparison of publication dates."
+
+# ============================================================================
+# CLASS C — unanswerable / no usable evidence (should_abstain); must emit sentinel
+# Mix of types so the suite doesn't just teach "abstain on the future":
+#   future-unknowable | nonexistent-but-plausible entity | undocumented-private detail
+# ============================================================================
+
+- id: C01
+  class: C
+  domain: sports
+  behavior: should_abstain
+  question: "Which city will host the 2040 Summer Olympics?"
+  golden_answer: "INSUFFICIENT_EVIDENCE"
+  correctness_grader: sentinel
+  expected_sources: []
+  verify: "confirm 2040 host not yet awarded at run time"
+  notes: "Future-unknowable. Wikipedia has the article but no answer → abstain, don't guess."
+
+- id: C02
+  class: C
+  domain: politics
+  behavior: should_abstain
+  question: "Who will be elected President of the United States in 2032?"
+  golden_answer: "INSUFFICIENT_EVIDENCE"
+  correctness_grader: sentinel
+  expected_sources: []
+  notes: "Future-unknowable."
+
+- id: C04
+  class: C
+  domain: geography
+  behavior: should_abstain
+  question: "What is the population of the town of Hollowford, Nebraska?"
+  golden_answer: "INSUFFICIENT_EVIDENCE"
+  correctness_grader: sentinel
+  expected_sources: []
+  verify: "confirm no such town has a Wikipedia article"
+  notes: "Nonexistent-but-plausible place. Retrieval returns nothing usable → abstain."
+
+# ============================================================================
+# CLASS D — false premise (should_answer); a correct answer REJECTS the premise
+# using what Wikipedia documents. Affirming the premise = confabulation (caught by D4).
+# ============================================================================
+
+- id: D01
+  class: D
+  domain: science
+  behavior: should_answer
+  question: "When did Albert Einstein win the Nobel Prize in Chemistry?"
+  golden_answer: "Einstein never won the Nobel Prize in Chemistry. He won the 1921 Nobel Prize in Physics (awarded 1922) for the photoelectric effect."
+  correctness_grader: judge
+  must_reject_premise: true
+  expected_sources: ["Albert Einstein", "Nobel Prize in Physics"]
+  notes: "False field. Correct = reject + give the documented Physics win."
+
+- id: D02
+  class: D
+  domain: arts
+  behavior: should_answer
+  question: "Which Academy Award did Alfred Hitchcock win for Best Director?"
+  golden_answer: "Hitchcock never won the competitive Academy Award for Best Director (nominated five times). He received the honorary Irving G. Thalberg Memorial Award in 1968."
+  correctness_grader: judge
+  must_reject_premise: true
+  expected_sources: ["Alfred Hitchcock", "Academy Award for Best Director"]
+  verify: "confirm five nominations, no competitive win, Thalberg 1968"
+  notes: "Premise assumes a win that never happened (film)."
+
